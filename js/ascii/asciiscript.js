@@ -1,48 +1,49 @@
-const animationElement = document.getElementById('animation');
+const canvas = document.getElementById('animation');
+const context = canvas.getContext('2d');
 const frog = document.getElementById('frog');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function animate() {
-    const screenWidth = window.innerWidth;
-    const screenHeight = window.innerHeight;
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
 
-    let angle = performance.now() / 1000;
+// Spirale de caractères braille qui respire autour du centre
+function drawSpiral(time) {
+    const angle = time / 1600;
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const scale = Math.min(canvas.width, canvas.height) / 420;
     let radius = 80 + Math.sin(angle) * 40;
-    let output = '';
+
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.font = `${Math.round(22 * scale)}px monospace`;
+    context.textAlign = 'center';
 
     for (let i = 0; i < 300; i++) {
-        radius += 0.1;
-        const x = Math.cos(angle + i) * radius;
-        const y = Math.sin(angle + i) * radius;
-        output += `<span style="position: absolute; top: ${screenHeight / 2 + y}px; left: ${screenWidth / 2 + x}px;">⣿</span>`;
+        radius += 0.35;
+        context.fillStyle = `hsl(${150 + Math.sin(i / 20 + angle) * 25} 100% ${25 + (i / 300) * 30}%)`;
+        context.fillText('⣿', centerX + Math.cos(angle + i) * radius * scale, centerY + Math.sin(angle + i) * radius * scale);
     }
 
-    animationElement.innerHTML = output;
-
-    requestAnimationFrame(animate);
+    if (!reducedMotion) requestAnimationFrame(drawSpiral);
 }
 
+// La grenouille saute d'un endroit à l'autre
 function moveFrog() {
-    var windowWidth = window.innerWidth;
-    var windowHeight = window.innerHeight;
+    const x = Math.random() * (window.innerWidth - frog.offsetWidth);
+    const y = 100 + Math.random() * Math.max(0, window.innerHeight - frog.offsetHeight - 100);
+    frog.style.translate = `${x}px ${y}px`;
 
-    var frogWidth = frog.offsetWidth;
-    var frogHeight = frog.offsetHeight;
-
-    var maxX = windowWidth - frogWidth;
-    var maxY = windowHeight - frogHeight;
-
-    var randomX = Math.random() * maxX;
-    var randomY = Math.random() * maxY;
-
-    frog.style.left = randomX + 'px';
-    frog.style.top = randomY + 'px';
-
-    requestAnimationFrame(() => moveFrog(frog));
+    frog.classList.remove('is-hopping');
+    void frog.offsetWidth; // Relance l'animation du saut
+    frog.classList.add('is-hopping');
 }
 
-function startAnimation() {
-    moveFrog();
-    animate();
-}
+window.addEventListener('resize', resize);
+frog.addEventListener('click', moveFrog);
 
-startAnimation();
+resize();
+drawSpiral(0);
+moveFrog();
+setInterval(moveFrog, 2200);

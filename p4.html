@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Puissance 4 | 🔴🟡</title>
+    <link rel="stylesheet" href="./css/theme.css">
     <link rel="stylesheet" href="./css/p4.css">
     <link rel="icon" href="./images/p4/p4.png" type="image/png">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
@@ -12,74 +13,77 @@
     <script src="./js/p4/p4.js"></script>
     <script src="./js/p4/p4load.js"></script>
 </head>
-<body class="default">
-    <div class="background-elements"></div>
+<body>
+    <audio id="backgroundMusic" loop preload="none">
+        <source src="./audio/Nessun_Dorma.mp3" type="audio/mp3">
+    </audio>
     <div id="particles-js"></div>
-    <div class="home default">
+
+    <section class="screen px-panel home">
         <h1>Puissance 4</h1>
-        <button class="default" id="play">Jouer</button>
-        <button class="default" id="rules">Règles</button>
-        <button class="default" id="theme-btn">Thème</button>
-        <audio id="backgroundMusic" autoplay loop>
-            <source src="./audio/Nessun_Dorma.mp3" type="audio/mp3">
-        </audio>
-        <div id="audioControls">
-            <button class="default" id="playPauseButton">Play/Pause</button>
-            <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="1">
-            <p><b>Son : </b>Nessun Dorma<br>
-            <b>Music by : </b><a href="https://www.fiftysounds.com">https://www.fiftysounds.com</a></p>
+        <div class="menu">
+            <button class="px-btn" id="play">Jouer</button>
+            <button class="px-btn px-btn--paper" id="rules">Règles</button>
+            <button class="px-btn px-btn--paper" id="theme-btn">Thème</button>
+            <a class="px-btn px-btn--paper" href="index.html" data-back>Retour à l'accueil</a>
         </div>
-        <button class="default" id="return-to-hub" onclick="window.location.href='index.html';">Retour sur le hub</button>
-    </div>
+        <div id="audioControls">
+            <button class="px-btn px-btn--paper" id="playPauseButton">Lancer la musique</button>
+            <label>Volume <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="0.5"></label>
+            <p>Nessun Dorma, musique de <a href="https://www.fiftysounds.com">fiftysounds.com</a></p>
+        </div>
+    </section>
 
-    <div class="mode-selection default">
-        <h1>Choisissez le mode de jeu</h1>
-        <button class="default" id="mode-normal">Mode Normal</button>
-        <button class="default" id="mode-custom">Mode Custom</button>
-        <button class="default" id="return-to-home-from-mode">Retour</button>
-    </div>
+    <section class="screen px-panel mode-selection" hidden>
+        <h1>Quel mode&nbsp;?</h1>
+        <div class="menu">
+            <button class="px-btn" id="mode-normal">Normal<small>Rouge contre jaune</small></button>
+            <button class="px-btn" id="mode-custom">Custom<small>Choisissez vos jetons</small></button>
+            <button class="px-btn px-btn--paper" id="return-to-home-from-mode">Retour</button>
+        </div>
+    </section>
 
-    <div class="token-selection default">
-        <h1>Sélection des Jetons</h1>
-        <p id="player-message">C'est au Joueur 1 de sélectionner son jeton.</p>
+    <section class="screen px-panel token-selection" hidden>
+        <h1>Choix des jetons</h1>
+        <p id="player-message" aria-live="polite"></p>
         <div id="token-grid"></div>
-        <button id="undoButton" style="visibility:hidden;">Recommencer la sélection</button>
-        <button id="return-to-home-from-token-selection">Retour</button>
-        <button id="start-game" style="visibility:hidden;">Commencer</button>
-    </div>
+        <div class="actions">
+            <button class="px-btn px-btn--paper" id="return-to-home-from-token-selection">Retour</button>
+            <button class="px-btn px-btn--paper" id="undoButton">Recommencer</button>
+            <button class="px-btn" id="start-game">Commencer</button>
+        </div>
+    </section>
 
-    <div class="all-items">
-        <div id="victory-message"></div>
-        <div id="player-turn" style="visibility:hidden;"></div>
+    <section class="screen all-items" hidden>
+        <div id="player-turn" aria-live="polite"></div>
+        <div id="victory-message" aria-live="assertive" hidden></div>
         <div id="game"></div>
-    </div>
+        <div class="after-win" hidden>
+            <button class="px-btn" id="restart">Rejouer</button>
+            <button class="px-btn px-btn--paper" id="return-to-home-from-game">Menu</button>
+        </div>
+    </section>
 
-    <div class="rules default">
-        <h1>Règles du Puissance 4</h1>
-        <p>Le Puissance 4 est un jeu de stratégie classique qui se joue sur une grille verticale de 7 colonnes et horizontale de 6 lignes. <br>
-           Deux joueurs s'affrontent en plaçant tour à tour des jetons dans une colonne de leur choix. <br>
-           Les jetons tombent en bas de la colonne jusqu'à ce qu'ils atteignent la première case libre. <br>
-           L'objectif du jeu est d'aligner quatre jetons de sa couleur consécutifs, que ce soit horizontalement, verticalement ou en diagonale. <br><br>
+    <section class="screen px-panel rules" hidden>
+        <h1>Règles</h1>
+        <p>Le Puissance 4 se joue à deux, sur une grille verticale de 7 colonnes et 6 lignes.</p>
+        <p>À tour de rôle, chacun lâche un jeton dans la colonne de son choix&nbsp;: il tombe jusqu'à la première case libre.</p>
+        <p>Le premier à aligner quatre jetons, à l'horizontale, à la verticale ou en diagonale, remporte la partie. Si la grille se remplit avant, c'est l'égalité.</p>
+        <p>Pensez à bloquer votre adversaire autant qu'à construire vos alignements&nbsp;!</p>
+        <button class="px-btn" id="return-to-home-from-rules">Retour</button>
+    </section>
 
-           Le premier joueur à réussir à aligner quatre de ses jetons remporte la partie. Si la grille est remplie sans qu'aucun joueur n'aligne quatre jetons, la partie est déclarée nulle. <br>
-           Le Puissance 4 requiert anticipation et stratégie, car chaque coup influence le déroulement de la partie. <br>
-           Les joueurs doivent bloquer les tentatives de leur adversaire tout en cherchant à créer leurs propres alignements victorieux. <br>
-           Le jeu allie simplicité et profondeur stratégique, en faisant un choix populaire pour les amateurs de jeux de société.</p>
-        <button class="default" id="return-to-home-from-rules">Retour</button>
-    </div>
-
-    <div class="theme-options default">
+    <section class="screen px-panel theme-options" hidden>
         <h1>Thèmes</h1>
-        <button class="theme-option default" id="default">Thème par défaut</button>
-        <button class="theme-option default" id="theme1">Thème 1</button>
-        <button class="theme-option default" id="theme2">Thème 2</button>
-        <button class="default" id="return-to-home-from-themes">Retour</button>
-    </div>
+        <div class="menu">
+            <button class="px-btn theme-option" id="default" data-theme="default">Jardin</button>
+            <button class="px-btn theme-option" id="theme1" data-theme="theme1">Océan</button>
+            <button class="px-btn theme-option" id="theme2" data-theme="theme2">Braise</button>
+            <button class="px-btn px-btn--paper" id="return-to-home-from-themes">Retour</button>
+        </div>
+    </section>
 
-    <div class="after-win">
-        <button id="restart">Relancer</button>
-        <button id="return-to-home-from-game">Retour à l'accueil</button>
-    </div>
+    <script src="./js/common/back.js"></script>
     <script src="./js/p4/particles.js"></script>
 </body>
 </html>

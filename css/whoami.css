@@ -1,342 +1,217 @@
-/* Imports */
+/* Le Qui est-ce se joue dans la galerie : un mur lambrissé couvert de portraits */
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
-
-/* Coeur de la page */
 body {
-    font-family: 'Montserrat', sans-serif; /* Utilisation de la police Montserrat */
+    --accent: #ffcc00;
+    --accent-ink: var(--ink);
+    --card-w: clamp(62px, min(8vw, 13vh), 104px);
+
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 24px 16px;
+    background:
+        repeating-linear-gradient(transparent 0 60px, var(--wood-dark) 60px 64px) fixed,
+        var(--wood);
     text-align: center;
-    background: linear-gradient(135deg, #FF5722, #2196F3, #FFC107, #03A9F4);
-    background-size: 400% 400%; /* Taille de fond pour l'animation */
-    animation: gradientAnimation 15s ease infinite; /* Animation fluide */
-    margin: 0;
-    padding: 0;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
 }
 
-@keyframes gradientAnimation {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-h1 {
-    margin-bottom: 20px;
-    font-size: 2.5rem;
-    color: #fff;
+#menu, #rulesContainer {
+    width: min(440px, 100%);
 }
 
 #menu {
-    margin-bottom: 30px;
+    display: grid;
+    gap: 14px;
 }
 
-button {
-    padding: 10px 20px;
-    font-size: 1.2rem;
-    margin: 10px;
-    border: none;
-    border-radius: 5px;
-    background-color: #00695c;
-    color: white;
-    cursor: pointer;
-    transition: background-color 0.3s;
+#menu h1 {
+    margin-bottom: 10px;
 }
-
-button:hover {
-    background-color: #004d40;
-}
-
-/************************| Page pour les règles du jeu |************************/
 
 #rulesContainer {
-    text-align: center;
-    max-width: 600px;
-    margin: 50px auto;
-    padding: 20px;
-    background-color: white;
-    border-radius: 10px;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+    width: min(620px, 100%);
+    text-align: left;
 }
 
-#rulesContainer h2 {
-    color: #ff4c4c;
-}
-
-#rulesContainer p {
-    font-size: 16px;
-    margin-bottom: 15px;
-}
-
-#backToMenu {
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 5px;
-}
-
-#backToMenu:hover {
-    background-color: #0056b3;
-}
-
-.rules-content {
-    text-align: justify;
-}
-
-/************************| Page de sélection des cartes |************************/
-
-.character-cards {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin: 20px 0;
-}
-
-.card, .card-to-find {
-    display: inline-block;
-    width: 80px;
-    height: 100px;
-    border: 1px solid #00796b;
-    background-color: #00796b;
-    border-radius: 10px;
-    margin: 10px;
-    overflow: hidden;
-    position: relative;
-    cursor: pointer;
-    perspective: 1000px;
-}
-
-.card-inner, .card-to-find-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transition: transform 0.6s; 
-    transform-style: preserve-3d; 
-}
-
-.card-front,
-.card-back,
-.card-to-find-front,
-.card-to-find-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden; 
-}
-
-.card-back, .card.revealed .card-inner, .card-to-find.secret .card-to-find-inner {
-    transform: rotateY(180deg); 
-}
-
-.card.zoomed {
-    transform: scale(1.1);
-    transition: transform 0.3s; 
-}
-
-.card img {
-    width: 100%;
-    height: 100%;
-    display: none;
-}
-
-.card.revealed img {
-    display: block;
-}
-
-.card-to-find img {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.character-image, .character-image-to-find {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; 
+#rulesContainer .px-btn {
+    margin-top: 12px;
 }
 
 #gameContainer {
+    width: 100%;
+    max-width: 1320px;
+}
+
+#gameContainer h2 {
+    color: var(--paper);
+    font-size: clamp(30px, 5vw, 44px);
+}
+
+.pick-hint {
+    margin: 4px 0 0;
+    color: var(--paper-shade);
+}
+
+/* Cartes : dos rouge marqué d'un « ? », portrait encadré de l'autre côté */
+
+.cards {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin: 24px 0;
+}
+
+.card, .card-to-find, .secret-card {
+    width: var(--card-w);
+    aspect-ratio: 4 / 5;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    perspective: 700px;
+    transition: transform 0.12s steps(3);
+}
+
+.card:hover, .card-to-find:hover {
+    transform: translateY(-5px);
+}
+
+.card-inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.45s steps(9);
+}
+
+.card-front, .card-back {
+    position: absolute;
+    inset: 4px;
+    display: block;
+    box-shadow: var(--outline);
+    backface-visibility: hidden;
+}
+
+.card-front {
+    display: grid;
+    place-items: center;
+    background: var(--brick);
+    color: var(--paper);
+    font-family: var(--display);
+    font-size: calc(var(--card-w) * 0.55);
+}
+
+.card-front::before {
+    content: '?';
+}
+
+.card-back {
+    overflow: hidden;
+    background: var(--paper);
+    transform: rotateY(180deg);
+}
+
+.card-back img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+}
+
+.card-name {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2px 3px;
+    background: rgba(28, 20, 32, 0.85);
+    color: var(--paper);
+    font-family: var(--display);
+    font-size: 15px;
+    line-height: 1;
+}
+
+/* Pioche : face cachée au départ. Plateau : face visible au départ. */
+.card.revealed .card-inner,
+.card-to-find:not(.secret) .card-inner,
+.secret-card.revealed .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card.revealed {
+    transform: scale(1.5);
+    z-index: 2;
+}
+
+.card.hidden {
+    opacity: 0.25;
+    pointer-events: none;
+}
+
+.card-to-find.secret {
+    opacity: 0.55;
+}
+
+.pick-result {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-}
-
-.hidden {
-    visibility: hidden;
-}
-
-/************************| Boutons du jeu & gestion de la victoire |************************/
-
-#validateButton, #validateButton2 {
-    margin: 0 auto;
+    justify-content: center;
+    gap: 16px;
+    min-height: 64px;
+    color: var(--paper);
+    font-family: var(--display);
+    font-size: 26px;
 }
 
 #gamesButton {
-    display:flex;
-    justify-content: center;
-}
-
-#switchButton, #guessButton {
-    padding: 10px 20px;
-}
-
-#switchButton {
-    background-color: green;
-}
-
-#guessButton {
-    background-color: blue;
-}
-
-#switchButton:hover{
-    background-color: darkgreen;
-}
-
-#guessButton:hover {
-    background-color: darkblue;
-}
-
-#winMessage {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: center;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+    gap: 14px;
 }
 
-#winText {
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 20px;
+/* Carte secrète et fin de partie */
+
+#cardDialog, #endDialog {
+    width: min(420px, calc(100% - 40px));
 }
 
-#quitButton {
-    padding: 10px 20px;
-    cursor: pointer;
+.secret-card {
+    --card-w: 200px;
+    margin: 20px 0 0;
 }
 
-/************************| Gestion du bouton dévoilant la carte et son affichage |************************/
-
-.card-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-
-.reveal-card-container {
-    background-color: white;
-    padding: 20px;
-    border-radius: 10px;
-    text-align: center;
-    max-width: 90%;
-    max-height: 90%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.reveal-card {
-    margin: 15px 0;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    padding: 10px;
-    background-color: #f8f8f8;
-}
-
-.reveal-character-image {
-    width: 180px;
-    height: 200px;
-    object-fit: cover;
-    border-radius: 5px;
-}
-
-.close-button {
-    margin-top: 15px;
-    padding: 8px 20px;
-    background-color: #3498db;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    transition: background-color 0.3s;
-}
-
-.close-button:hover {
-    background-color: #2980b9;
-}
-
-#revealCardButton {
-    background-color: #e74c3c;
-    color: white;
-    padding: 10px 15px;
-    border: none;
-    border-radius: 5px;
-    margin-right: 10px;
-    transition: background-color 0.3s;
-}
-
-#revealCardButton:hover {
-    background-color: #c0392b;
-}
-
-/************************| Gestion de la défaite |************************/
-
-.guess-overlay {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 1000;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-}
-
-.guess-message {
-    background-color: #FF5252;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.5);
-    color: white;
-    text-align: center;
-    animation: fadeIn 0.5s;
-}
-
-#lose-message-title {
+.secret-card .card-name {
+    padding: 6px;
     font-size: 24px;
-    margin: 0 0 10px 0;
 }
 
-#lose-message-content {
-    font-size: 18px;
-    margin: 0;
+#cardDialog form {
+    margin-top: 20px;
 }
 
-#lose-message-conclusion {
-    font-size: 18px;
-    margin: 10px 0 0 0;
+.end-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 20px;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
+@media (max-width: 600px) {
+    body {
+        --card-w: calc((100vw - 32px - 4 * 8px) / 5);
+    }
+
+    .cards {
+        gap: 8px;
+        margin: 16px 0;
+    }
+
+    .card-name {
+        font-size: 12px;
+    }
 }

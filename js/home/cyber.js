@@ -1,5 +1,10 @@
+// Le terminal secret : on l'ouvre depuis le titre de l'accueil ou depuis le vieux PC de la maison
 class CyberEasterEgg {
-    constructor() {
+    constructor(onClose = () => {}) {
+        this.onClose = onClose;
+        this.terminalElement = null;
+        this.skipTyping = false;
+
         this.frames = [
             `
     ' : | | | |:  ||  :     '  :  |  |+|: | : : :|   .        '              .     .    *     .     .    .      .   .       .   .    +     .   
@@ -37,66 +42,71 @@ class CyberEasterEgg {
     ENTREZ LE CODE D'ACCES INTERSTELLAIRE:
             `
         ];
-        
-        this.terminalElement = null;
+    }
+
+    get isOpen() {
+        return this.terminalElement !== null;
     }
 
     createTerminalElement() {
         this.terminalElement = document.createElement('div');
-        this.terminalElement.style.position = 'fixed';
-        this.terminalElement.style.top = '0';
-        this.terminalElement.style.left = '0';
-        this.terminalElement.style.width = '100%';
-        this.terminalElement.style.height = '100%';
-        this.terminalElement.style.backgroundColor = 'black';
-        this.terminalElement.style.color = '#00ff88';  // Un vert bleuté pour évoquer l'espace
-        this.terminalElement.style.fontFamily = 'monospace';
-        this.terminalElement.style.padding = '20px';
-        this.terminalElement.style.zIndex = '9999';
-        this.terminalElement.style.fontSize = '14px';  // Légèrement réduit pour l'ASCII art complexe
-        this.terminalElement.style.whiteSpace = 'pre-wrap';
-        this.terminalElement.style.overflow = 'auto';
-        this.terminalElement.style.textShadow = '0 0 5px #00ff88';  // Effet lumineux
-        
+        this.terminalElement.className = 'terminal';
+
+        this.output = document.createElement('div');
+        this.output.className = 'terminal-output';
+
+        const closeButton = document.createElement('button');
+        closeButton.className = 'terminal-close';
+        closeButton.textContent = '[ Échap : quitter ]';
+        closeButton.addEventListener('click', () => this.close());
+
+        this.terminalElement.append(closeButton, this.output);
         document.body.appendChild(this.terminalElement);
+
+        // Échap ferme, une autre touche ou un clic affiche tout le texte d'un coup
+        this.handleKey = (event) => {
+            event.stopPropagation();
+            if (event.key === 'Escape') this.close();
+            else this.skipTyping = true;
+        };
+        window.addEventListener('keydown', this.handleKey, true);
+        this.output.addEventListener('click', () => { this.skipTyping = true; });
     }
 
     createInputField() {
-        const inputContainer = document.createElement('div');
+        const form = document.createElement('form');
+        form.className = 'terminal-form';
 
         const prompt = document.createElement('span');
         prompt.textContent = '🛰️ > ';
-        prompt.style.color = '#00ff88';
 
         const input = document.createElement('input');
         input.type = 'text';
-        input.style.backgroundColor = 'black';
-        input.style.color = '#00ff88';
-        input.style.border = 'none';
-        input.style.borderBottom = '1px solid #00ff88';
-        input.style.width = '200px';
-        input.style.textShadow = '0 0 5px #00ff88';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.setAttribute('aria-label', "Code d'accès");
 
-        input.addEventListener('keyup', (e) => {
-            if (e.key === 'Enter') {
-                this.validateSecretCode(input.value);
-            }
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            this.validateSecretCode(input);
         });
 
-        inputContainer.appendChild(prompt);
-        inputContainer.appendChild(input);
-        this.terminalElement.appendChild(inputContainer);
-
-        // Focus automatique sur l'input
+        form.append(prompt, input);
+        this.terminalElement.appendChild(form);
         input.focus();
     }
 
     async startCyberSequence() {
+        if (this.isOpen) return;
+
+        this.skipTyping = false;
         this.createTerminalElement();
-        
+        const terminal = this.terminalElement;
+
         for (const frame of this.frames) {
             await this.typeWriter(frame + '\n');
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            if (!this.skipTyping) await new Promise(resolve => setTimeout(resolve, 1000));
+            if (this.terminalElement !== terminal) return; // Fermé pendant l'animation
         }
 
         // Ajout du champ de saisie
@@ -104,13 +114,18 @@ class CyberEasterEgg {
     }
 
     typeWriter(text, speed = 10) {
+        // Les textes longs (ASCII art) s'écrivent par blocs pour ne pas faire attendre le joueur
+        const step = Math.ceil(text.length / 250);
+        const block = document.createElement('pre');
+        this.output.append(block);
+
         return new Promise((resolve) => {
             let i = 0;
             const typing = setInterval(() => {
-                if (i < text.length) {
-                    this.terminalElement.textContent += text[i];
-                    i++;
-                } else {
+                const end = this.skipTyping || !this.isOpen ? text.length : i + step;
+                block.textContent += text.slice(i, end);
+                i = end;
+                if (i >= text.length) {
                     clearInterval(typing);
                     resolve();
                 }
@@ -118,23 +133,28 @@ class CyberEasterEgg {
         });
     }
 
-    validateSecretCode(code) {
-        if (code.toLowerCase() === 'pos reist') {
+    validateSecretCode(input) {
+        if (input.value.trim().toLowerCase() === 'pos reist') {
             window.location.href = 'cyber.html';
         } else {
-            this.terminalElement.textContent += '\n🚨 TRANSMISSION INTERCEPTEE. ACCES REFUSE. 🛡️\n';
-            window.location.reload();   
+            this.output.lastElementChild.textContent += '\n🚨 TRANSMISSION INTERCEPTEE. ACCES REFUSE. 🛡️\n';
+            input.value = '';
+            this.terminalElement.scrollTop = this.terminalElement.scrollHeight;
         }
+    }
+
+    close() {
+        if (!this.isOpen) return;
+        window.removeEventListener('keydown', this.handleKey, true);
+        this.terminalElement.remove();
+        this.terminalElement = null;
+        this.onClose();
     }
 }
 
-// Initialisation de l'easter egg
-document.addEventListener('DOMContentLoaded', () => {
+// Déclenchement sur le H du titre
+const titleH = document.querySelector('.site-title .hover-h');
+if (titleH) {
     const cyberEgg = new CyberEasterEgg();
-    
-    // Déclenchement sur le H du titre
-    const hElement = document.querySelector('.site-title .hover-h');
-    hElement.addEventListener('click', () => {
-        cyberEgg.startCyberSequence();
-    });
-});
+    titleH.addEventListener('click', () => cyberEgg.startCyberSequence());
+}

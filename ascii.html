@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TestHouse - ASCII</title>
-  <link rel="stylesheet" href="./css/asciistyles.css">
-  <link rel="icon" type="image/png" href="./images/home/building.png" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TestHouse - ASCII</title>
+    <link rel="stylesheet" href="./css/asciistyles.css">
+    <link rel="icon" type="image/png" href="./images/home/building.png" />
+    <script src="./js/ascii/asciiaccess.js"></script>
 </head>
 <body>
-    <script src="./js/ascii/asciiaccess.js"></script>
-    <img id="frog" src="./images/ascii/nicefrog.gif" alt="frog">
-    <div id="animation"></div>
+    <canvas id="animation" aria-hidden="true"></canvas>
+    <img id="frog" src="./images/tokens/nicefrog.webp" alt="Une grenouille psychédélique">
+    <a class="back-link" href="index.html" data-back>Retour à l'accueil</a>
+    <script src="./js/common/back.js"></script>
     <script src="./js/ascii/asciiscript.js"></script>
-
 </body>
 </html>

@@ -1,47 +1,39 @@
-//Variables
-let loadingScreen = document.querySelector('.loading-screen');
+// Écran de chargement : il disparaît dès que la maison est prête, et ne revient pas pendant la visite
+const loadingScreen = document.getElementById('loading-screen');
 
-let whoAmIContainer = document.getElementById('whoami');
-let mysteriesContainer = document.getElementById('mysteries');
+function hideLoadingScreen() {
+    loadingScreen.classList.add('is-done');
+    sessionStorage.setItem('visite', 'oui');
+}
 
-let gameButton = document.getElementById('game-button');
-let imageContainer = document.getElementById('image-container');
-let returnButton = document.getElementById('return-button');
+if (sessionStorage.getItem('visite')) {
+    loadingScreen.remove();
+} else {
+    const houseImage = new Image();
+    houseImage.src = './images/home/house-cut.webp';
+    const shortPause = new Promise((resolve) => setTimeout(resolve, 900));
+    Promise.all([houseImage.decode().catch(() => {}), shortPause]).then(hideLoadingScreen);
+}
 
-// Redirection vers le jeu "qui-est-ce"
-whoAmIContainer.addEventListener('click', function() {
-    window.location.href = 'whoami.html';
-});
+// Musique
+setupMusic(document.getElementById('backgroundMainMusic'), document.getElementById('sound-button'));
 
-// Redirection vers le jeu "mystères"
-mysteriesContainer.addEventListener('click', function() {
-    window.location.href = 'p4.html';
-});
+// Fenêtres « Jouer » et « Règles »
+const gamesDialog = document.getElementById('games-dialog');
+const rulesDialog = document.getElementById('rules-dialog');
 
-// Effet de chargement de la page d'accueil
-document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(function() {
-        setTimeout(function() {
-            loadingScreen.style.animation = 'fade 1s forwards';
-            
-            setTimeout(function() {
-                loadingScreen.style.pointerEvents = 'none';
-            }, 1000);
-        }, 3000);
-    }, 0)
-});
+document.getElementById('game-button').addEventListener('click', () => gamesDialog.showModal());
+document.getElementById('rules-button').addEventListener('click', () => rulesDialog.showModal());
 
-// Affiche l'overlay et les images du jeu
-document.addEventListener('DOMContentLoaded', function() {
-    gameButton.addEventListener('click', function() {
-        overlay.style.display = 'block';
-        imageContainer.style.display = 'flex';
-    });
-
-    returnButton.addEventListener('click', function() {
-        overlay.style.display = 'none';
-        imageContainer.style.display = 'none';
+// Un clic en dehors de la fenêtre la referme
+[gamesDialog, rulesDialog].forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const box = dialog.getBoundingClientRect();
+        const inside = event.clientX >= box.left && event.clientX <= box.right
+            && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (!inside) dialog.close();
     });
 });
 
-const easterEgg = new Konami("https://mazlai.github.io/Microwave-Project/")
+const easterEgg = new Konami("https://mazlai.github.io/Microwave-Project/");

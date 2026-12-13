@@ -3,55 +3,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Des mini-jeux entre amis, et une maison pixelisée à explorer.">
     <title>TestHouse - Accueil</title>
+    <link rel="stylesheet" href="./css/theme.css">
     <link rel="stylesheet" href="./css/styles.css">
+    <link rel="stylesheet" href="./css/terminal.css">
     <link rel="icon" type="image/png" href="./images/home/building.png" />
     <script src="https://cdn.jsdelivr.net/npm/konami@1.6.3/konami.min.js"></script>
-    <script src="./js/home/defaultSound.js"></script>
 </head>
 <body>
-    <audio id="backgroundMainMusic" autoplay loop>
+    <audio id="backgroundMainMusic" loop preload="none">
         <source src="./audio/wind.mp3" type="audio/mp3">
     </audio>
-    <div class="loading-screen">
-        <div class="loading-circle">
-            <div class="loading-fill"></div>
-        </div>
-        <div class="loading-text">Chargement en cours<span class="dots">...</span></div>
+
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-bar"><div class="loading-fill"></div></div>
+        <p>Chargement en cours...</p>
     </div>
-    <div class="main-content">
-        <button class="sound-button"></button>
-        <div class="main-container">
-            <h1 class="site-title">Test<span class="hover-h">H</span>ouse</h1>
-            <div class="button-container">
-                <button class="main-button" id="game-button">Jouer</button>
-                <button class="main-button" id="rules-button">Règles</button>
-                <div id="color-container">
-                    <input type="color" name="couleur" id="color-home">
-                    <label for="color-home" id="label-color">Changer la couleur</label>
-                </div>
-            </div>
+
+    <!-- Le décor : nuages, île, fumée et porte -->
+    <div class="scene" id="scene">
+        <div class="cloud cloud--1"></div>
+        <div class="cloud cloud--2"></div>
+        <div class="cloud cloud--3"></div>
+        <div class="cloud cloud--4"></div>
+        <div class="house" id="house">
+            <div class="smoke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <a class="door" id="door" href="house.html" aria-label="Entrer dans la maison">
+                <span class="door-inside"></span>
+                <span class="door-panel"></span>
+            </a>
         </div>
-        <div class="overlay" id="overlay"></div>
-        <div class="image-container" id="image-container">
-            <div class="frame-image">
-                <img id="whoami" src="./images/home/whoami.jpg" alt="Image 1">
-                <div class="game-name">Qui est-ce ?</div>
-            </div>
-            <div class="frame-image">
-                <img id="mysteries" src="./images/home/p4.png" alt="Image 2">
-                <div class="game-name">Puissance 4</div>
-            </div>
-            <button class="return-button" id="return-button">Retour</button>
-        </div>
+        <div class="house-shadow"></div>
     </div>
-    
+
+    <button class="sound-button px-btn" id="sound-button" type="button">
+        <svg class="sound-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+            <path d="M0 4h3V3h1V2h1V1h1v10H5v-1H4V9H3V8H0z"/>
+            <path class="sound-waves" d="M7 4h1v4H7zM9 2h1v8H9z"/>
+            <path class="sound-cross" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/>
+        </svg>
+    </button>
+
+    <main class="title-screen" id="title-screen">
+        <h1 class="logo site-title">Test<span class="hover-h">H</span>ouse</h1>
+        <p class="tagline">Entrez, c'est ouvert.</p>
+        <div class="button-container">
+            <button class="px-btn main-button" id="game-button" type="button">Jouer</button>
+            <button class="px-btn px-btn--paper main-button" id="rules-button" type="button">Règles</button>
+            <label class="color-picker" id="color-container">
+                <input type="color" name="couleur" id="color-home" value="#ffcc00">
+                <span>Changer la couleur</span>
+            </label>
+        </div>
+    </main>
+
+    <dialog class="px-panel" id="games-dialog" aria-labelledby="games-title">
+        <h2 id="games-title">À quoi on joue&nbsp;?</h2>
+        <div class="game-cards">
+            <a class="game-card" href="whoami.html">
+                <img class="px-img" src="./images/home/thumb-whoami.png" alt="" width="64" height="48">
+                <span>Qui est-ce&nbsp;?</span>
+            </a>
+            <a class="game-card" href="p4.html">
+                <img class="px-img" src="./images/home/thumb-p4.png" alt="" width="64" height="48">
+                <span>Puissance 4</span>
+            </a>
+        </div>
+        <form method="dialog"><button class="px-btn">Retour</button></form>
+    </dialog>
+
+    <dialog class="px-panel" id="rules-dialog" aria-labelledby="rules-title">
+        <h2 id="rules-title">Règles</h2>
+        <h3>Puissance 4</h3>
+        <p>Alignez quatre jetons avant votre adversaire, à l'horizontale, à la verticale ou en diagonale.</p>
+        <h3>Qui est-ce&nbsp;?</h3>
+        <p>Posez des questions à tour de rôle pour éliminer des personnages et trouver celui de l'adversaire. Attention, une mauvaise devinette fait perdre la partie&nbsp;!</p>
+        <h3>Et la maison&nbsp;?</h3>
+        <p>Poussez la porte et promenez-vous. Quelques easter eggs sont cachés dedans comme dehors&nbsp;: soyez attentifs à chaque détail, et évitez F12&nbsp;!</p>
+        <form method="dialog"><button class="px-btn">Retour</button></form>
+    </dialog>
+
     <footer>
         <p>©<span class="hexcolor">A</span><span id="yearhexcolor">2025</span><span class="hexcolor">C</span>TestHouse. Tous droits réservés.</p>
     </footer>
+
+    <div class="fade" id="fade"></div>
+
+    <script src="./js/common/music.js"></script>
     <script src="./js/home/script.js"></script>
+    <script src="./js/home/door.js"></script>
     <script src="./js/home/colorscript.js"></script>
     <script src="./js/home/cyber.js"></script>
-    
 </body>
 </html>

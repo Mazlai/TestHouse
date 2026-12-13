@@ -1,302 +1,509 @@
-/* Imports */
-
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=swap');
-
-/* Coeur de la page*/
+/* Accueil : un écran-titre, l'île flotte à droite et le menu se lit à gauche */
 
 body, html {
-    margin: 0;
     height: 100%;
     overflow: hidden;
+    background: var(--sky-bottom);
+}
+
+/* Écran de chargement */
+
+.loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--display);
+    font-size: 20px;
+    transition: opacity 0.4s steps(4);
+}
+
+.loading-screen p {
+    margin: 0;
+}
+
+.loading-screen.is-done {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loading-bar {
+    width: 220px;
+    height: 24px;
+    padding: 4px;
+    box-shadow: 0 -4px 0 0 var(--paper), 0 4px 0 0 var(--paper), -4px 0 0 0 var(--paper), 4px 0 0 0 var(--paper);
+}
+
+.loading-fill {
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    animation: fill 0.8s steps(8) forwards;
+}
+
+@keyframes fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+/* Décor */
+
+.scene {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+
+.cloud {
+    --w: 240px;
+    position: absolute;
+    left: calc(var(--w) * -1);
+    width: var(--w);
+    aspect-ratio: 48 / 16;
+    background: url('../images/home/cloud1.png') center / 100% 100%;
+    image-rendering: pixelated;
+    opacity: 0.85;
+    animation: drift 90s linear infinite;
+}
+
+.cloud--1 { top: 12%; animation-delay: -20s; }
+.cloud--2 { --w: 150px; top: 30%; aspect-ratio: 30 / 11; background-image: url('../images/home/cloud2.png'); animation-duration: 130s; animation-delay: -80s; opacity: 0.6; }
+.cloud--3 { --w: 336px; top: 62%; animation-duration: 75s; animation-delay: -50s; }
+.cloud--4 { --w: 180px; top: 80%; aspect-ratio: 30 / 11; background-image: url('../images/home/cloud2.png'); animation-duration: 110s; animation-delay: -8s; opacity: 0.7; }
+
+@keyframes drift {
+    to { transform: translateX(calc(100vw + var(--w))); }
+}
+
+/* Toutes les positions ci-dessous sont en % de l'image d'origine (1024 x 1024) */
+.house {
+    --size: min(112vh, 64vw);
+    position: absolute;
+    right: 1vw;
+    top: calc(50% - 24px);
+    width: var(--size);
+    aspect-ratio: 1;
+    margin-top: calc(var(--size) / -2);
+    background: url('../images/home/house-cut.webp') center / 100% 100%;
+    animation: float 7s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% { transform: translateY(-10px); }
+}
+
+.house-shadow {
+    position: absolute;
+    right: calc(1vw + min(112vh, 64vw) * 0.16);
+    top: calc(50% - 24px + min(112vh, 64vw) * 0.42);
+    width: calc(min(112vh, 64vw) * 0.66);
+    height: calc(min(112vh, 64vw) * 0.05);
+    border-radius: 50%;
+    background: rgba(20, 70, 80, 0.22);
+}
+
+.house { z-index: 1; }
+
+/* Fumée de la cheminée */
+
+.smoke {
+    position: absolute;
+    left: 58.6%;
+    top: 19.5%;
+}
+
+.smoke i {
+    position: absolute;
+    width: calc(var(--size) * 0.022);
+    aspect-ratio: 1;
+    background: #fff;
+    opacity: 0;
+    animation: smoke 5s steps(20) infinite;
+}
+
+.smoke i:nth-child(2) { animation-delay: 1s; }
+.smoke i:nth-child(3) { animation-delay: 2s; }
+.smoke i:nth-child(4) { animation-delay: 3s; }
+.smoke i:nth-child(5) { animation-delay: 4s; }
+
+@keyframes smoke {
+    0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+    10% { opacity: 0.95; }
+    60% { opacity: 0.7; }
+    100% { transform: translate(380%, -560%) scale(2.4); opacity: 0; }
+}
+
+/* Porte : découpée dans l'image, elle pivote sur ses gonds et laisse voir la lumière */
+
+.door {
+    position: absolute;
+    left: 32.32%;
+    top: 52.83%;
+    width: 5.15%;
+    height: 15.35%;
+    perspective: 500px;
+    cursor: pointer;
+    --door-shape: polygon(0 0, 100% 1.5%, 100% 100%, 0 89.5%);
+}
+
+/* Zone sensible plus large que la porte, utile au doigt */
+.door::before {
+    content: '';
+    position: absolute;
+    inset: -6% -30%;
+}
+
+.door-inside, .door-panel {
+    position: absolute;
+    inset: 0;
+    clip-path: var(--door-shape);
+    pointer-events: none;
+}
+
+.door-inside {
+    background: linear-gradient(#ffe9a8, #ffb84d 70%, #d9772f);
+}
+
+.door-panel {
+    background: url('../images/home/house-cut.webp') 34.07% 62.4% / 1950.5% auto;
+    transform-origin: left center;
+    transition: transform 0.45s steps(9);
+}
+
+.door.is-open .door-panel {
+    transform: rotateY(-72deg);
+}
+
+.door::after {
+    content: '';
+    position: absolute;
+    left: -60%;
+    right: -60%;
+    top: 78%;
+    height: 55%;
+    background: radial-gradient(closest-side, rgba(255, 214, 120, 0.85), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s steps(4);
+}
+
+.door.is-open::after {
+    opacity: 1;
+}
+
+.door:focus-visible {
+    outline-offset: 2px;
+}
+
+/* Titre et menu */
+
+.title-screen {
+    position: fixed;
+    z-index: 2;
+    left: 5vw;
+    top: 0;
+    bottom: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    pointer-events: none;
+    transition: opacity 0.3s steps(3);
+}
+
+.title-screen > * {
+    pointer-events: auto;
+}
+
+.site-title {
+    font-size: clamp(60px, 8.2vw, 132px);
+}
+
+.hover-h {
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.hover-h:hover {
+    color: var(--accent);
+}
+
+.tagline {
+    align-self: flex-start;
+    margin: 28px 0 36px;
+    padding: 4px 12px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--display);
+    font-size: 26px;
+}
+
+.button-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: flex-start;
+    gap: 14px;
+}
+
+.main-button {
+    min-width: 220px;
+    font-size: 28px;
+}
+
+.color-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 4px;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.color-picker input {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: var(--accent);
+    box-shadow: var(--outline);
+    cursor: pointer;
+    appearance: none;
+}
+
+.color-picker input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-picker input::-webkit-color-swatch { border: 0; border-radius: 0; }
+.color-picker input::-moz-color-swatch { border: 0; border-radius: 0; }
+
+.color-picker:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+}
+
+/* Bouton de musique (icône dessinée en pixels) */
+
+.sound-button {
+    position: fixed;
+    z-index: 3;
+    top: 20px;
+    right: 20px;
+    padding: 12px;
+    line-height: 0;
+}
+
+.sound-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+.sound-button .sound-cross, .sound-button.is-muted .sound-waves {
+    display: none;
+}
+
+.sound-button.is-muted .sound-cross {
+    display: inline;
+}
+
+/* Choix du jeu */
+
+.game-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    margin: 24px 4px;
+}
+
+.game-card {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--display);
+    font-size: 28px;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: var(--outline);
+    transition: transform 0.1s steps(2);
+}
+
+.game-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.game-card span {
+    display: block;
+    padding: 10px;
+}
+
+.game-card:hover, .game-card:focus-visible {
+    transform: translateY(-6px);
+}
+
+.game-card:hover span, .game-card:focus-visible span {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+dialog h3 {
+    margin-top: 20px;
+    font-size: 28px;
+}
+
+dialog p {
+    margin: 6px 0 0;
+}
+
+dialog form {
+    margin-top: 24px;
 }
 
 /* Footer */
 
 footer {
-    background-color: #ffcc00;
-    color: #000;
-    text-align: center;
-    font-family:'IBM Plex Mono', monospace;
-    padding: 10px;
     position: fixed;
+    z-index: 2;
     bottom: 0;
     width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 14px;
+    text-align: center;
+    box-shadow: 0 -4px 0 var(--ink);
+    transition: transform 0.3s steps(4);
+}
+
+footer p {
+    margin: 0;
 }
 
 .hexcolor {
-    color:#ffcc00;
-}
-
-/* Écran de chargement superposé à l'écran de base*/
-
-.loading-screen {
-    background-color: #000;
-    color: #fff;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    opacity: 1;
-    z-index: 2; 
-}
-
-.loading-circle {
-    position: relative;
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: #fff;
-    margin: auto;
-    overflow: hidden;
-}
-
-.loading-fill {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(to top, #00f 0%, #0af 100%);
-    transform-origin: bottom;
-    transform: scaleY(0);
-    animation: fill 2s ease-out forwards, fade 1s 2s forwards;
-}
-
-.loading-text {
-    font-family: 'IBM Plex Mono', monospace; 
-    text-align: center;
-    margin-top: 10px; 
-    font-size: 20px; 
-    color: #fff; 
-    position: absolute;
-    top: 60%; 
-    left: 0;
-    width: 100%;
-    white-space: nowrap; /* Empêche le saut de ligne */
-}
-
-.dots {
-    display: inline-block;
-    opacity: 0; /* Initialement invisibles */
-    animation: fade 1s infinite alternate;
-}
-
-/* Écran principal */
-
-.main-content {
-    width: 100%;
-    height: 100%;
-    top: 0;
-    left: 0;
-    background-image: url('../images/home/house.jpg');
-    background-position: center;
-    background-size: cover;
-    z-index: 1; /* Image animée en dessous de l'écran de chargement */
-}
-
-.main-container, .button-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.button-container {
-    margin-top: 100px;
-}
-
-.site-title {
-    background: linear-gradient(to bottom, #000, #333);
-    border: 4px solid #ffcc00;
-    border-radius: 10px;
-    padding: 10px 30px 10px 30px;
-
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 36px;
-    font-weight: bold;
-    color: #fff;
-    text-align: center;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.8); /* Ombre pour l'effet de relief */
-    animation: pulse 2s infinite;
-}
-
-.hover-h {
-    cursor: pointer;
-    transition: color 0.3s;
-}
-
-.hover-h:hover {
     color: #ffcc00;
 }
 
-.overlay {
+/* Entrée et sortie de la maison (le point de zoom est fixé par door.js) */
+
+.fade {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    z-index: 2;
-    display: none;
+    inset: 0;
+    z-index: 10;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
 }
 
-.image-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: none;
-    z-index: 3;
+.is-entering .scene {
+    transform: scale(22);
+    transition: transform 1s cubic-bezier(0.7, 0, 0.9, 0.5);
 }
 
-.frame-image {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 50%;
-    height: 100%;
-    overflow: hidden;
+.is-entering .house {
+    animation-play-state: paused;
 }
 
-.frame-image img {
-    border: 2px solid #ffcc00;
-    border-radius: 5px;
-    padding:10px;
-    background-color: #333;
-    width: 50%;
-    height: 50%;
-    object-fit: cover;
-    position: absolute;
-    transition: transform 0.5s;
-    cursor:pointer;
+.is-entering .fade {
+    opacity: 1;
+    transition: opacity 0.35s steps(5) 0.65s;
 }
 
-.game-name {
-    position: relative;
-    top:30%;
-    background-color: #ffcc00;
-    box-shadow: 0 4px 8px rgba(255, 204, 0, 0.1);
-    color: black;
-    font-weight: bold;
-    padding: 5px;
-    border-radius: 5px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 14px;
+.is-entering .title-screen, .is-entering .sound-button {
+    opacity: 0;
 }
 
-#color-container {
-    display:flex;
-    flex-direction:column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-top:50px;
-    padding:10px 0 10px 0;
-    border-radius: 30px;
-    width:150px;
-    background-color:rgba(255, 204, 0, 0.9);
-    font-family: 'IBM Plex Mono', monospace;
+.is-entering footer {
+    transform: translateY(120%);
 }
 
-#color-home {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-    width:40px;
-    height:40px;
+.is-leaving .scene {
+    animation: zoom-out 0.9s cubic-bezier(0.1, 0.5, 0.3, 1);
 }
 
-#color-home::-webkit-color-swatch {
-    border-radius: 50%;
+.is-leaving .fade {
+    animation: fade-out 0.4s steps(5);
 }
 
-/* Boutons & inputs */
-
-.return-button {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: #ffcc00;
-    color: #333;
-    border: none;
-    padding: 10px 20px;
-    font-size: 16px;
-    font-family: 'IBM Plex Mono', monospace;
-    cursor: pointer;
-    border-radius: 5px;
-    transition: background-color 0.3s;
+@keyframes zoom-out {
+    from { transform: scale(14); }
+    to { transform: scale(1); }
 }
 
-.return-button:hover {
-    background-color: #e6b800;
+@keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
 }
 
-.sound-button {
-    background-size: cover;
-    border-radius:50%;
-    margin:10px 0 0 10px;
-    padding:5px;
-    width: 50px;
-    height: 50px;
-    border: none;
-    cursor: pointer;
-    background-color: #ffcc00;
-    animation: pulse 1.5s infinite;
-}
+/* Écrans en hauteur : titre en haut, maison au milieu, menu en bas */
 
-.main-button {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 16px;
-    font-weight: bold;
-    color: #fff;
-    border: none;
-    cursor: pointer;
-    padding: 10px 20px;
-    margin: 10px 5px;
-    border-radius: 5px;
-    width: 150px;
-    transition: background-color 0.3s;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.main-button:nth-child(odd) {
-    background-color: #ffcc00;
-}
-
-.main-button:nth-child(even) {
-    background-color: #007bff;
-}
-
-.main-button:hover {
-    filter: brightness(1.2);
-}
-
-/* Animations */
-
-@keyframes fill {
-    0% { transform: scaleY(0); }
-    100% { transform: scaleY(1); }
-}
-
-@keyframes fade {
-    0% { opacity: 1; }
-    100% { opacity: 0; }
-}
-
-@keyframes pulse {
-    0%, 100% {
-        transform: scale(1);
+@media (max-aspect-ratio: 1/1), (max-width: 760px) and (max-aspect-ratio: 4/3) {
+    .house {
+        --size: min(104vw, 72vh);
+        right: auto;
+        left: 50%;
+        top: 46%;
+        margin-left: calc(var(--size) / -2);
     }
-    50% {
-        transform: scale(1.1);
+
+    .house-shadow {
+        right: 17%;
+        top: calc(46% + min(104vw, 72vh) * 0.42);
+        width: 66%;
+        height: 24px;
     }
+
+    .title-screen {
+        left: 0;
+        right: 0;
+        top: 84px;
+        bottom: 70px;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .site-title {
+        font-size: clamp(52px, 16vw, 110px);
+    }
+
+    .tagline {
+        align-self: center;
+        margin: 22px 0 auto;
+        font-size: 22px;
+    }
+
+    .button-container {
+        flex-flow: row wrap;
+        justify-content: center;
+        align-self: center;
+        gap: 10px;
+    }
+
+    .main-button {
+        min-width: 140px;
+        font-size: 24px;
+    }
+
+    .color-picker {
+        margin: 0 4px;
+    }
+
+    footer {
+        font-size: 12px;
+    }
+}
+
+/* Écrans larges mais peu hauts (téléphone couché) */
+
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+    .site-title { font-size: clamp(44px, 14vh, 70px); }
+    .tagline { margin: 14px 0; font-size: 16px; }
+    .button-container { flex-flow: row wrap; max-width: 46vw; gap: 8px; }
+    .main-button { min-width: 0; padding: 8px 16px; font-size: 18px; }
+    footer { padding: 4px; }
 }

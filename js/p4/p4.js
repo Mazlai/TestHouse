@@ -9,7 +9,6 @@ class P4 {
 
     this.createGrid();
     this.addEventListeners();
-    this.checkWin();
     this.updatePlayerTurn();
   }
 
@@ -17,7 +16,12 @@ class P4 {
   createGrid() {
     const board = document.querySelector(this.selector);
     board.innerHTML = '';
-    
+
+    // Adresses complètes : elles restent valables depuis la feuille de style
+    const asUrl = path => `url("${new URL(path, document.baseURI).href}")`;
+    board.style.setProperty('--player1-image', asUrl(this.player1Image));
+    board.style.setProperty('--player2-image', asUrl(this.player2Image));
+
     for (let row = 0; row < this.row; row++) {
       const newRow = document.createElement('div');
       newRow.classList.add('row');
@@ -26,10 +30,11 @@ class P4 {
         newCol.classList.add('col', 'empty');
         newCol.dataset.col = col;
         newCol.dataset.row = row;
+        newCol.style.setProperty('--drop', row + 1); // Hauteur de chute du jeton
 
-        // Définir les variables CSS personnalisées
-        newCol.style.setProperty('--player1-image', `url('../${this.player1Image}')`);
-        newCol.style.setProperty('--player2-image', `url('../${this.player2Image}')`);
+        const token = document.createElement('span');
+        token.className = 'token';
+        newCol.appendChild(token);
 
         newRow.appendChild(newCol);
       }
@@ -39,136 +44,95 @@ class P4 {
 
   // Met à jour le joueur actuel
   updatePlayerTurn() {
-    const playerTurn = document.getElementById('player-turn');
-    playerTurn.textContent = `C'est au tour du joueur ${this.player}`;
+    const isFirst = this.player === 'un';
+    const token = document.createElement('img');
+    token.src = isFirst ? this.player1Image : this.player2Image;
+    token.alt = '';
+    document.getElementById('player-turn').replaceChildren(token, `Au tour du joueur ${isFirst ? 1 : 2}`);
   }
 
-  // Vérifie s'il reste des colonnes vides
+  // Vérifie s'il reste des cases vides
   checkIfEmptyColumnsExist() {
-    const cells = document.querySelectorAll('.col');
-    for (let cell of cells) {
-      if (cell.classList.contains('empty')) {
-        return true; // Il reste au moins une colonne vide
-      }
-    }
-    return false; // Aucune colonne vide
+    return document.querySelector(`${this.selector} .col.empty`) !== null;
+  }
+
+  // Première case libre d'une colonne, en partant du bas
+  lastEmptyCell(col) {
+    const cells = [...document.querySelectorAll(`${this.selector} .col[data-col="${col}"]`)];
+    return cells.reverse().find(cell => cell.classList.contains('empty')) || null;
   }
 
   // Écoute les événements
   addEventListeners() {
     const board = document.querySelector(this.selector);
 
-    const lastCase = col => {
-      const cells = document.querySelectorAll(`.col[data-col="${col}"]`);
-      for (let i = cells.length - 1; i >= 0; i--) {
-          const cell = cells[i];
-          if (cell.classList.contains('empty')) {
-              return cell;
-          }
-      }
-      return null;
-    };
-
     // Affiche le jeton du joueur actuel lorsqu'il passe la souris sur la colonne
     this.handleMouseEnter = (event) => {
-      const target = event.target;
-      const colElement = target.closest('.col');
-
-      if (colElement && colElement.classList.contains('empty')) {
-        const col = colElement.dataset.col;
-        const lastEmptyCell = lastCase(col);
-
-        if (lastEmptyCell) {
-          lastEmptyCell.classList.add(`p${this.player}`);
-        }
-      }
+      const colElement = event.target.closest('.col');
+      const cell = colElement && this.lastEmptyCell(colElement.dataset.col);
+      if (cell) cell.classList.add(`p${this.player}`);
     };
 
-    // Supprime le jeton du joueur actuel lorsqu'il quitte la colonne
+    // Supprime l'aperçu lorsqu'il quitte la colonne
     this.handleMouseLeave = () => {
-      const cells = document.querySelectorAll('.col');
-      cells.forEach(cell => {
-        cell.classList.remove(`p${this.player}`);
+      document.querySelectorAll('.col.pun, .col.pdeux').forEach(cell => {
+        cell.classList.remove('pun', 'pdeux');
       });
     };
 
     // Place le jeton du joueur actuel lorsqu'il clique sur la colonne
     this.handleEvent = (event) => {
-      const target = event.target;
-      const colElement = target.closest('.col');
+      const colElement = event.target.closest('.col');
+      const cell = colElement && this.lastEmptyCell(colElement.dataset.col);
+      if (!cell) return;
 
-      if (colElement && colElement.classList.contains('empty')) {
-        const col = colElement.dataset.col;
-        const lastEmptyCell = lastCase(col);
+      cell.classList.remove('empty', 'pun', 'pdeux');
+      cell.classList.add(this.player);
+      cell.dataset.player = this.player;
 
-        if (lastEmptyCell) {
-          lastEmptyCell.classList.add(`${this.player}`);
-          lastEmptyCell.classList.remove('empty', `p${this.player}`);
-          lastEmptyCell.dataset.player = this.player;
+      const winner = this.player;
+      const line = this.checkWin(parseInt(cell.dataset.row), parseInt(cell.dataset.col));
 
-          const winner = this.checkWin(
-            parseInt(lastEmptyCell.dataset.row),
-            parseInt(lastEmptyCell.dataset.col)
-          );
+      this.player = (this.player === 'un') ? 'deux' : 'un';
+      this.updatePlayerTurn();
 
-          console.log(winner);
+      if (line) {
+        // Il y a un gagnant
+        line.forEach(winCell => winCell.classList.add('win'));
+        confetti();
 
-          this.player = (this.player === 'un') ? 'deux' : 'un';
-          this.updatePlayerTurn();
-
-          // Vérifie s'il y a un gagnant 
-          if (winner) {
-            confetti();
-
-            // Recherche de l'objet correspondant au joueur gagnant par le chemin de l'image
-            const winningToken = images.find(img => 
-              (img.src === this.player1Image && winner === 'un') || 
-              (img.src === this.player2Image && winner === 'deux')
-            );
-
-            console.log(winningToken.victoire);
-
-            // Si l'objet est trouvé, récupérez le son de victoire et jouez-le
-            if (winningToken && winningToken.victoire) {
-              const victoireSound = new Audio(winningToken.victoire);
-              console.log(victoireSound);
-              victoireSound.play();
-            }
-
-            // Affiche le message de victoire
-            const victoryMessage = document.getElementById('victory-message');
-            victoryMessage.textContent = `Le joueur ${winner} a gagné !`;
-            victoryMessage.style.display = 'block';
-            document.getElementById('game').classList.add('disabled-div'); 
-            document.getElementById('player-turn').style.visibility = 'hidden';
-            document.querySelector('.after-win').style.display = 'block';
-          }
-
-          // Vérifie s'il y a une égalité
-          if (!this.checkIfEmptyColumnsExist()) {
-            // Il n'y a plus de colonnes vides, c'est une égalité
-            const drawMessage = document.getElementById('victory-message');
-            drawMessage.textContent = `Le jeu est une égalité !`;
-            drawMessage.style.display = 'block';
-            document.getElementById('game').classList.add('disabled-div'); 
-            document.getElementById('player-turn').style.visibility = 'hidden';
-            document.querySelector('.after-win').style.display = 'block';
-          }
+        // Retrouve le jeton du gagnant par le chemin de son image pour jouer son son de victoire
+        const winnerImage = winner === 'un' ? this.player1Image : this.player2Image;
+        const winningToken = images.find(img => img.src === winnerImage);
+        if (winningToken && winningToken.victoire) {
+          new Audio(winningToken.victoire).play().catch(() => {});
         }
+
+        this.endGame(`Le joueur ${winner === 'un' ? 1 : 2} a gagné !`);
+      } else if (!this.checkIfEmptyColumnsExist()) {
+        // Il n'y a plus de cases vides, c'est une égalité
+        this.endGame('Égalité !');
       }
     };
 
-    // Ajout de l'écouteur d'événements
     board.addEventListener('mouseenter', this.handleMouseEnter, true);
     board.addEventListener('mouseleave', this.handleMouseLeave, true);
     board.addEventListener('click', this.handleEvent);
   }
 
+  // Affiche le résultat et bloque la grille
+  endGame(message) {
+    const victoryMessage = document.getElementById('victory-message');
+    victoryMessage.textContent = message;
+    victoryMessage.hidden = false;
+    document.getElementById('player-turn').hidden = true;
+    document.getElementById('game').classList.add('disabled-div');
+    document.querySelector('.after-win').hidden = false;
+  }
+
   // Fonction pour supprimer les écouteurs d'événements
   removeEventListeners() {
     const board = document.querySelector(this.selector);
-
-    // Suppression de l'écouteur d'événements
     board.removeEventListener('click', this.handleEvent);
     board.removeEventListener('mouseenter', this.handleMouseEnter, true);
     board.removeEventListener('mouseleave', this.handleMouseLeave, true);
@@ -180,39 +144,26 @@ class P4 {
     this.createGrid();
   }
 
-  // Vérifie si un joueur a gagné
+  // Renvoie les cases alignées si le dernier jeton posé fait gagner, sinon null
   checkWin(row, col) {
-    const getCell = (i, j) => document.querySelector(`.col[data-row="${i}"][data-col="${j}"]`);
+    const getCell = (i, j) => document.querySelector(`${this.selector} .col[data-row="${i}"][data-col="${j}"]`);
 
-    // Vérifie si la case existe
-    const checkDirection = direction => {
-      let total = 0;
-      let i = row + direction.i;
-      let j = col + direction.j;
-      let next = getCell(i, j);
-      while (i >= 0 && i < this.row && j >= 0 && j < this.col && next.dataset.player === this.player) {
-        total++;
-        i += direction.i;
-        j += direction.j;
-        next = getCell(i, j);
+    // Cases du joueur qui se suivent dans une direction
+    const follow = (di, dj) => {
+      const cells = [];
+      let cell = getCell(row + di, col + dj);
+      while (cell && cell.dataset.player === this.player) {
+        cells.push(cell);
+        cell = getCell(row + di * (cells.length + 1), col + dj * (cells.length + 1));
       }
-      return total;
+      return cells;
     };
 
-    // Vérifie si le joueur a gagné dans une direction
-    const checkWinDirection = (directionA, directionB) => {
-      const totalA = checkDirection(directionA);
-      const totalB = checkDirection(directionB);
-      const total = 1 + totalA + totalB;
-      return (total >= 4) ? this.player : null;
-    };
-
-    // Vérifie si le joueur a gagné verticalement, horizontalement ou en diagonale
-    const checkVertical = () => checkWinDirection({ i: -1, j: 0 }, { i: 1, j: 0 });
-    const checkHorizontal = () => checkWinDirection({ i: 0, j: -1 }, { i: 0, j: 1 });
-    const checkPremiereDiagonale = () => checkWinDirection({ i: 1, j: 1 }, { i: -1, j: -1 });
-    const checkDeuxiemeDiagonale = () => checkWinDirection({ i: 1, j: -1 }, { i: -1, j: 1 });
-
-    return checkVertical() || checkHorizontal() || checkPremiereDiagonale() || checkDeuxiemeDiagonale();
+    // Verticale, horizontale et les deux diagonales
+    for (const [di, dj] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const line = [getCell(row, col), ...follow(di, dj), ...follow(-di, -dj)];
+      if (line.length >= 4) return line;
+    }
+    return null;
   }
 }

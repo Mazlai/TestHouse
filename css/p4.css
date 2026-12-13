@@ -1,301 +1,314 @@
-/* Imports */
+/* Le Puissance 4 se joue dans le salon : papier peint, plinthe et parquet */
 
-@import url('https://fonts.googleapis.com/css2?family=Kalam&family=Ubuntu&display=swap');
-
-/* Coeur de la page */
 body {
-  background-color: #ffffaf;
-  text-align: center;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-}
+    --wall: #7dbb7c;
+    --wall-2: #70ad71;
+    --theme: #2f8554;
+    --theme-ink: #fff;
+    --accent: var(--theme);
+    --accent-ink: var(--theme-ink);
+    --board: #2b59c3;
+    --board-dark: #1c3f94;
 
-.background-elements {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -2;
-  pointer-events: none;
-}
-
-.background-elements::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(45deg, #ffcc00, #ff66b2);
-  clip-path: polygon(0 0, 100% 25%, 100% 100%, 0% 75%);
-}
-
-#particles-js {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1; /* Mettez-le en arrière-plan */
-}
-
-/************************| Page d'accueil, sélection des jetons, règles et thèmes |************************/
-
-/* Page d'accueil, de la sélection des jetons, des règles et des thèmes*/
-.home, .mode-selection, .token-selection, .rules, .theme-options {
-  margin: 20px;
-  padding: 20px;
-  border-radius: 10px;
-  text-align: center;
-  background-color: #4CAF50;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.home h1, .mode-selection h1, .token-selection h1, .rules h1, .theme-options h1 {
-  color: white;
-  font-family: 'Kalam', cursive;
-  font-size: 36px;
-  margin-bottom: 20px;
-}
-
-.home button, .mode-selection button, .token-selection button, .rules button, .theme-options button{
-  background-color: #fff; /* Blanc */
-  color: #4CAF50;
-  font-family: 'Kalam', cursive;
-  font-size: 18px;
-  padding: 10px 20px;
-  margin: 10px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease-in-out;
-}
-
-.home button:hover, .mode-selection button:hover, .token-selection button:hover, .rules button:hover, .theme-options button:hover {
-  background-color: #4CAF50;
-  color: white;
-}
-
-.rules p, .token-selection p {
-  color: white;
-  font-family: 'Ubuntu', sans-serif;
-  font-size: 18px;
-  margin-bottom: 20px;
-}
-
-.rules p {
-  text-align: justify;
-}
-
-.token-selection p {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-#audioControls, #audioControls a {
-  color:white;
-  font-family: 'Ubuntu', sans-serif;
-  font-size:12px;
-  text-decoration: none;
-}
-
-#audioControls a:hover {
-  text-decoration: underline;
-  color:yellow;
-  transition:0.3s ease-in-out;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 24px 16px;
+    background:
+        linear-gradient(var(--ink) 0 4px, #f6e3bb 4px 20px, var(--ink) 20px 24px, transparent 24px) 0 78vh / 100% 24px no-repeat fixed,
+        linear-gradient(transparent 78vh, transparent 78vh) fixed,
+        repeating-linear-gradient(transparent 0 36px, rgba(28, 20, 32, 0.35) 36px 40px) 0 calc(78vh + 24px) / 100% 100% no-repeat fixed,
+        linear-gradient(var(--wood), var(--wood)) 0 78vh / 100% 100% no-repeat fixed,
+        repeating-linear-gradient(90deg, var(--wall) 0 48px, var(--wall-2) 48px 96px) fixed;
 }
 
 /* Thèmes */
-body.default {
-  background-color: #ffffaf;
+
+body[data-theme="theme1"], .theme-option[data-theme="theme1"] {
+    --wall: #6db3d6;
+    --wall-2: #5fa5ca;
+    --theme: #1f6fa8;
 }
 
-.home.default, .mode-selection.default, .token-selection.default, .rules.default .theme-options.default {
-  background-color: #4CAF50;
+body[data-theme="theme2"], .theme-option[data-theme="theme2"] {
+    --wall: #e08a63;
+    --wall-2: #d57c57;
+    --theme: #b93a34;
 }
 
-body.theme1, .home.theme1, .mode-selection.theme1, .token-selection.theme1, .rules.theme1, .theme-options.theme1 {
-  background-color: #3498db;
+.theme-option[data-theme="default"] { --theme: #2f8554; }
+.theme-option { background: var(--theme); }
+
+.theme-option[aria-pressed="true"]::before {
+    content: '► ';
 }
 
-.home button.theme1, .mode-selection button.theme1, .token-selection button.theme1, .rules button.theme1, .theme-options button.theme1, #audioControls button.theme1 {
-  color: #3498db;
+#particles-js {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
 }
 
-.home button.theme1:hover, .mode-selection button.theme1:hover, .token-selection button.theme1:hover, .rules button.theme1:hover, .theme-options button.theme1:hover, #audioControls button.theme1:hover {
-  background-color: #3498db;
-  color:white;
+/* Écrans */
+
+.screen {
+    position: relative;
+    z-index: 1;
+    width: min(460px, 100%);
+    text-align: center;
 }
 
-body.theme2, .home.theme2, .mode-selection.theme2, .token-selection.theme2, .rules.theme2, .theme-options.theme2 {
-  background-color: #e74c3c;
+.screen[hidden], .screen [hidden] {
+    display: none;
 }
 
-.home button.theme2, .mode-selection button.theme2, .token-selection button.theme2, .rules button.theme2, .theme-options button.theme2, #audioControls button.theme2 {
-  color: #e74c3c;
+.menu {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
 }
 
-.home button.theme2:hover, .mode-selection button.theme2:hover, .token-selection button.theme2:hover, .rules button.theme2:hover, .theme-options button.theme2:hover, #audioControls button.theme2:hover {
-  background-color: #e74c3c;
-  color:white;
+.menu small {
+    display: block;
+    font-family: var(--body);
+    font-size: 14px;
+    letter-spacing: 0;
+    opacity: 0.85;
 }
 
-/* Page de sélection des jetons*/
+.rules {
+    width: min(640px, 100%);
+    text-align: left;
+}
+
+.rules .px-btn {
+    margin-top: 12px;
+}
+
+#audioControls {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 4px dashed var(--paper-shade);
+    font-size: 14px;
+}
+
+#audioControls p {
+    margin: 0;
+}
+
+#audioControls a {
+    color: inherit;
+}
+
+#audioControls label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#playPauseButton {
+    font-size: 20px;
+}
+
+input[type="range"] {
+    accent-color: var(--theme);
+}
+
+/* Choix des jetons */
+
+.token-selection {
+    width: min(760px, 100%);
+}
+
 #token-grid {
-  display: grid;
-  grid-template-columns: repeat(10, 50px); /* 10 colonnes pour les jetons */
-  grid-template-rows: repeat(4, 50px); /* 4 lignes pour les jetons */
-  gap: 10px;
-  margin: 20px 10px 20px 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.token-selector {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    transition: transform 0.12s steps(3);
 }
 
 .token-selector img {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 1px solid #000; 
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 4px solid var(--ink);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
 }
 
-/* Ajoutez ces styles pour l'effet de survol */
 .token-selector:hover {
-  transform: scale(1.1); /* Ajustez la mise à l'échelle selon votre préférence */
-  transition: transform 0.3s ease-in-out; /* Ajoutez une transition pour un effet fluide */
+    transform: scale(1.15);
+    z-index: 1;
 }
 
-.selected-player1, .selected-player2 {
-  visibility: hidden;
+.selected-player1 img, .selected-player2 img {
+    border-color: var(--theme);
+    filter: brightness(0.75);
 }
 
-/************************| Puissance 4 |************************/
+.selected-player1::after, .selected-player2::after {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-family: var(--display);
+    font-size: 30px;
+    text-shadow: 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink);
+}
 
-/* Indication de tour de jeu et message de victoire */
+.selected-player1::after { content: 'J1'; }
+.selected-player2::after { content: 'J2'; }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+/* Partie */
+
+.all-items {
+    --cell: clamp(38px, min(11.5vw, 10.5vh), 80px);
+    width: auto;
+}
+
 #player-turn, #victory-message {
-  display: block;
-  color: white;
-  font-family: 'Kalam', cursive;
-  font-size: 18px;
-  font-weight: bold;
-  width:468px;
-  padding: 10px 0 10px 0;
-  background-color: blue; 
-}
-
-#player-turn {
-  border-radius: 10px 10px 0 0; 
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 8px 18px;
+    background: var(--paper);
+    font-family: var(--display);
+    font-size: 26px;
+    box-shadow: var(--outline);
 }
 
 #victory-message {
-  border-radius: 10px;
+    background: #ffcc00;
+    animation: pop 0.4s steps(6);
 }
 
-/* Grille de jeu */
+#player-turn img {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
+}
+
+@keyframes pop {
+    from { transform: scale(0.4); }
+    60% { transform: scale(1.15); }
+}
+
 #game {
-  display: inline-block;
-  text-align: center;
-  background-color: blue;
-  padding: 10px;
-  box-shadow: 0 10px 10px rgba(0, 0, 0, 0.5);
-  position: relative;
+    position: relative;
+    isolation: isolate;
+    width: max-content;
+    margin: 0 auto;
+    padding: 10px;
+    background: var(--board);
+    box-shadow: var(--outline), inset 0 -8px 0 var(--board-dark), inset 0 6px 0 rgba(255, 255, 255, 0.3);
+    clip-path: inset(-4px -40px -60px); /* Un jeton qui tombe n'apparaît qu'à partir du bord */
 }
 
-/* Pieds arrondis */
-#game.has-feet::before, #game.has-feet::after {
-  content: '';
-  position: absolute;
-  bottom: -10px;
-  width: 20px; 
-  height: 20px;
-  background-color: blue;
+/* Pieds de la grille */
+#game::before, #game::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    bottom: -22px;
+    width: 34px;
+    height: 46px;
+    background: var(--board-dark);
+    box-shadow: var(--outline);
 }
 
-#game.has-feet::before {
-  left: 0;
-  border-radius: 0 50% 50% 50%;   
+#game::before { left: -14px; }
+#game::after { right: -14px; }
+
+.row {
+    display: flex;
 }
 
-#game.has-feet::after {
-  right: 0;
-  border-radius: 50% 0 50% 50%;  
-}
-
-/* Cellules de la grille */
+/* Le jeton (z-index 1) tombe entre le fond de la case et la façade trouée (z-index 2) */
 .col {
-  width:50px;
-  height:50px;
-  border-radius: 50%;
-  background-color: white;
-  border:2px solid black;
-  display: inline-block;
-  margin: 5px;
-  position: relative;
+    position: relative;
+    width: var(--cell);
+    height: var(--cell);
+    background: #14285f;
+    cursor: pointer;
 }
 
-.col.empty {
-  cursor:pointer;
+.col::after {
+    content: '';
+    position: absolute;
+    inset: -0.5px;
+    z-index: 2;
+    background: radial-gradient(circle, transparent 0 58%, var(--ink) 59% 64%, var(--board) 65%);
+    pointer-events: none;
 }
 
-/* Remplissage des cellules */
-.col.un {
-  content: var(--player1-image);
+.token {
+    position: absolute;
+    inset: 6%;
+    z-index: 1;
+    border-radius: 50%;
+    background: center 20% / cover no-repeat;
+    pointer-events: none;
 }
 
-.col.deux {
-  content: var(--player2-image);
+.col.un .token, .col.deux .token {
+    animation: drop calc(0.16s + var(--drop) * 0.06s) cubic-bezier(0.5, 0, 0.9, 0.6);
 }
 
-.col.pun {
-  content: var(--player1-image);
-  opacity: 0.7;
+.col.pun .token, .col.pdeux .token {
+    opacity: 0.45;
 }
 
-.col.pdeux {
-  content: var(--player2-image);
-  opacity: 0.7;
+.col.un .token, .col.pun .token { background-image: var(--player1-image); }
+.col.deux .token, .col.pdeux .token { background-image: var(--player2-image); }
+
+@keyframes drop {
+    from { transform: translateY(calc(var(--cell) * var(--drop) * -1)); }
+}
+
+.col.win::after {
+    background: radial-gradient(circle, transparent 0 52%, #ffcc00 53% 64%, var(--board) 65%);
+    animation: blink 0.6s steps(2) 4;
+}
+
+@keyframes blink {
+    50% { filter: brightness(1.6); }
 }
 
 .disabled-div {
-  pointer-events: none;
+    pointer-events: none;
 }
 
-/* Bouton pour recommencer et revenir à l'accueil*/
-#restart, #return-to-home-from-game {
-  margin-top: 20px; 
-  background-color: blue;
-  color: white;
-  font-size: 18px;
-  font-weight: bold;
-  font-family: 'Kalam', cursive;
-  padding: 10px;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-}
-
-#restart:hover, #return-to-home-from-game:hover {
-  background-color: darkblue;
-  transition:0.2s ease-in-out;
-}
-
-/* Media query pour les écrans plus petits */
-@media screen and (max-width: 768px) {
-  #token-grid {
-    grid-template-columns: repeat(5, 1fr); /* 5 colonnes pour les écrans plus petits */
-    grid-template-rows: repeat(8, 1fr); /* 8 lignes pour les écrans plus petits */
-  }
-
-  .col {
-    width:35px;
-    height:35px;
-  }
-
-  #player-turn, #victory-message {
-    width:363px;
-  }
+.after-win {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 40px;
 }

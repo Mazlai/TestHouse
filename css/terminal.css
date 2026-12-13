@@ -1,0 +1,66 @@
+/* Terminal secret, ouvert depuis l'accueil ou depuis le vieux PC de la maison */
+
+.terminal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding: 20px;
+    overflow: auto;
+    background:
+        repeating-linear-gradient(transparent 0 3px, rgba(0, 255, 136, 0.05) 3px 4px),
+        #000;
+    color: #00ff88;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    text-shadow: 0 0 5px #00ff88;
+}
+
+.terminal-output pre {
+    margin: 0;
+    font-family: inherit;
+    line-height: 1.2;
+    white-space: pre-wrap;
+}
+
+/* Le dessin garde ses lignes entières : il rétrécit avec l'écran */
+.terminal-output pre:first-child {
+    font-size: min(14px, calc((100vw - 40px) / 104));
+    white-space: pre;
+}
+
+.terminal-close {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    padding: 6px 10px;
+    border: 0;
+    background: #000;
+    color: #00ff88;
+    font: inherit;
+    cursor: pointer;
+}
+
+.terminal-close:hover {
+    background: #00ff88;
+    color: #000;
+    text-shadow: none;
+}
+
+.terminal-form input {
+    width: 240px;
+    border: 0;
+    border-bottom: 2px solid #00ff88;
+    outline: 0;
+    background: #000;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+    text-shadow: inherit;
+}
+
+/* Sur petit écran, le texte commence sous le bouton */
+@media (max-width: 760px) {
+    .terminal {
+        padding-top: 56px;
+    }
+}

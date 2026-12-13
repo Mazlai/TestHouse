@@ -4,85 +4,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Qui est-ce ?</title>
+    <link rel="stylesheet" href="./css/theme.css">
     <link rel="stylesheet" href="./css/whoami.css">
+    <link rel="icon" type="image/png" href="./images/home/building.png">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
 </head>
 <body>
-    <h1>Qui est-ce ?</h1>
+    <section id="menu" class="px-panel">
+        <h1>Qui est-ce&nbsp;?</h1>
+        <button class="px-btn" id="playButton">Jouer</button>
+        <button class="px-btn px-btn--paper" id="rulesButton">Règles</button>
+        <a class="px-btn px-btn--paper" href="index.html" data-back>Retour à l'accueil</a>
+    </section>
 
-    <div id="menu">
-        <button id="playButton">Jouer</button>
-        <button id="rulesButton">Règles du jeu</button>
-        <button class="default" id="return-to-hub" onclick="window.location.href='index.html';">Retour sur le hub</button>
-    </div>
+    <section id="rulesContainer" class="px-panel" hidden>
+        <h2>Règles</h2>
+        <p>Chaque joueur pioche un personnage sans le montrer à l'autre.</p>
+        <p>À tour de rôle, posez une question pour éliminer des personnages du plateau. Si la réponse est «&nbsp;oui&nbsp;», vous pouvez en poser une autre.</p>
+        <p>Quand il ne vous reste qu'un personnage, tentez une <strong>devinette</strong>. Attention, une mauvaise devinette fait perdre la partie&nbsp;!</p>
+        <button class="px-btn" id="backToMenu">Retour</button>
+    </section>
 
-    <div id="rulesContainer" style="display: none;">
-        <h2>Règles du jeu</h2>
-        <p class="rules-content">
-            Chaque joueur choisit un personnage sans le montrer à l'autre.
-            Tour à tour, les joueurs posent des questions pour éliminer des personnages du plateau.
-            Le but est de trouver le personnage secret de l'adversaire avant qu'il ne trouve le vôtre !
-        </p>
-        <p class="rules-content">
-            Un joueur peut poser une question par tour. Si la réponse est "oui", il peut continuer à poser des questions.
-            S'il pense avoir trouvé le personnage, il peut tenter une **devinette**.
-            Une mauvaise devinette entraîne la perte immédiate du jeu !
-        </p>
-        <button id="backToMenu">Retour</button>
-    </div>
-
-    <div id="gameContainer" style="display: none;">
-        <h2 id="currentPlayer" style="display: none;">Tour du Joueur 1</h2>
-
-        <div id="player1" class="player">
-            <h2>Joueur 1</h2>
-            <div id="characterCards" class="character-cards"></div>
-            <div id="selectedCharacter1"></div>
-            <br>
-            <button id="validateButton" style="display: none;">Valider</button>
-        </div>
-
-        <div id="player2" class="player" style="display: none;">
-            <h2>Joueur 2</h2>
-            <div id="characterCards2" class="character-cards"></div>
-            <div id="selectedCharacter2"></div>
-            <br>
-            <button id="validateButton2" style="display: none;">Valider</button>
-        </div>
-
-        <div id="gameBoard" style="display: none;">
-            <div id="boardContainer" class="board-container"></div>
-        </div>
-
-        <div id="gamesButton">
-            <button id="switchButton" style="display: none;">Valider & Switch</button>
-            <button id="guessButton" style="display: none;">Deviner</button>
-            <button id="revealCardButton" style="display: none;">Dévoiler ma carte</button>
-        </div>
-
-        <div id="incorrectGuessOverlay" class="guess-overlay" style="display: none;">
-            <div class="guess-message">
-                <p id="lose-message-title">❌ Raté !</p>
-                <p id="lose-message-content"></p>
-                <p id="lose-message-conclusion">Le joueur adversaire remporte la partie!</p>
+    <main id="gameContainer" hidden>
+        <section id="player1" class="pick">
+            <h2>Joueur 1, piochez une carte</h2>
+            <p class="pick-hint">Joueur 2, on ne regarde pas&nbsp;!</p>
+            <div id="characterCards" class="cards"></div>
+            <div class="pick-result">
+                <span id="selectedCharacter1" aria-live="polite"></span>
+                <button class="px-btn" id="validateButton" hidden>Valider</button>
             </div>
-        </div>
+        </section>
 
-        <div id="cardOverlay" class="card-overlay" style="display: none;">
-            <div class="reveal-card-container">
-                <h3>Votre carte secrète</h3>
-                <div id="revealCardContent" class="reveal-card">
-                    <!-- Le contenu de la carte sera inséré ici dynamiquement -->
-                </div>
-                <button id="closeCardButton" class="close-button">Fermer</button>
+        <section id="player2" class="pick" hidden>
+            <h2>Joueur 2, piochez une carte</h2>
+            <p class="pick-hint">Joueur 1, on ne regarde pas&nbsp;!</p>
+            <div id="characterCards2" class="cards"></div>
+            <div class="pick-result">
+                <span id="selectedCharacter2" aria-live="polite"></span>
+                <button class="px-btn" id="validateButton2" hidden>Valider</button>
             </div>
-        </div>
+        </section>
 
-        <div id="winMessage" class="hidden">
-            <p id="winText"></p>
-            <button id="quitButton">Quitter</button>
+        <section id="gameBoard" hidden>
+            <h2 id="currentPlayer" aria-live="polite"></h2>
+            <div id="boardContainer" class="cards cards--board"></div>
+            <div id="gamesButton">
+                <button class="px-btn px-btn--paper" id="revealCardButton">Voir ma carte</button>
+                <button class="px-btn" id="guessButton" hidden>Deviner</button>
+                <button class="px-btn px-btn--leaf" id="switchButton">Fin du tour</button>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="px-panel" id="cardDialog" aria-labelledby="cardDialogTitle">
+        <h2 id="cardDialogTitle"></h2>
+        <button type="button" class="secret-card" id="secretCard" aria-label="Retourner la carte">
+            <span class="card-inner">
+                <span class="card-front"></span>
+                <span class="card-back"><img id="secretImage" alt=""><span class="card-name" id="secretName"></span></span>
+            </span>
+        </button>
+        <form method="dialog"><button class="px-btn">Fermer</button></form>
+    </dialog>
+
+    <dialog class="px-panel" id="endDialog" aria-labelledby="endTitle">
+        <h2 id="endTitle"></h2>
+        <p id="endText"></p>
+        <div class="end-actions">
+            <button class="px-btn" id="replayButton">Rejouer</button>
+            <a class="px-btn px-btn--paper" href="index.html" data-back>Retour à l'accueil</a>
         </div>
-    </div>
+    </dialog>
+
+    <script src="./js/common/back.js"></script>
+    <script src="./js/whoami/characters.js"></script>
     <script src="./js/whoami/whoami.js"></script>
 </body>
 </html>

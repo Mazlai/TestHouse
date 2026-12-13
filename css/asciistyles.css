@@ -1,17 +1,55 @@
 body {
-    background-color: black;
-    color: green;
-    font-family: monospace;
-    text-align: center;
-    font-size: 2em;
+    margin: 0;
     height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    overflow: hidden;
+    background: #000;
+    color: #00ff88;
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+#animation {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
 #frog {
-    position: absolute;
-    width:50px;
-    height:50px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 110px;
+    height: 110px;
+    mix-blend-mode: lighten; /* Efface le fond noir de l'image */
+    transition: translate 0.7s cubic-bezier(0.3, 0, 0.4, 1);
+    cursor: pointer;
+}
+
+#frog.is-hopping {
+    animation: hop 0.7s;
+}
+
+@keyframes hop {
+    50% { transform: translateY(-90px) scale(1.1, 0.95); }
+}
+
+.back-link {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    padding: 6px 12px;
+    border: 2px solid #00ff88;
+    background: #000;
+    color: #00ff88;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    background: #00ff88;
+    color: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #frog { transition: none; }
+    #frog.is-hopping { animation: none; }
 }

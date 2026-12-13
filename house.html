@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TestHouse - La maison</title>
+    <link rel="stylesheet" href="./css/theme.css">
+    <link rel="stylesheet" href="./css/house.css">
+    <link rel="stylesheet" href="./css/terminal.css">
+    <link rel="icon" type="image/png" href="./images/home/building.png">
+</head>
+<body>
+    <audio id="backgroundMainMusic" loop preload="none">
+        <source src="./audio/wind.mp3" type="audio/mp3">
+    </audio>
+
+    <canvas id="world" role="img" aria-label="L'intérieur de la maison, vu de dessus : un salon, une cuisine, une galerie, un bureau et une chambre."></canvas>
+    <div class="vignette"></div>
+
+    <a class="px-btn px-btn--paper" id="exit" href="index.html">Sortir</a>
+    <p id="room-name" aria-live="polite"></p>
+    <button class="sound-button px-btn" id="sound-button" type="button">
+        <svg class="sound-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+            <path d="M0 4h3V3h1V2h1V1h1v10H5v-1H4V9H3V8H0z"/>
+            <path class="sound-waves" d="M7 4h1v4H7zM9 2h1v8H9z"/>
+            <path class="sound-cross" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/>
+        </svg>
+    </button>
+
+    <button id="prompt" type="button" tabindex="-1" hidden><kbd>E</kbd><span id="prompt-label"></span></button>
+
+    <p class="help">Flèches ou ZQSD pour marcher, E pour interagir</p>
+
+    <div id="joystick" aria-hidden="true"><span></span></div>
+    <button class="px-btn" id="action-button" type="button" disabled>Action</button>
+
+    <div class="px-panel" id="dialog" role="dialog" aria-labelledby="dialog-text" hidden>
+        <p id="dialog-text" aria-live="polite"></p>
+        <div id="dialog-choices"></div>
+    </div>
+
+    <div id="fade"></div>
+
+    <script src="./js/common/music.js"></script>
+    <script src="./js/home/cyber.js"></script>
+    <script src="./js/house/sprites.js"></script>
+    <script src="./js/house/map.js"></script>
+    <script src="./js/house/house.js"></script>
+</body>
+</html>

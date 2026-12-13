@@ -1,0 +1,149 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    --cell: min(28px, calc((100vw - 40px) / 20), calc((100vh - 230px) / 20));
+
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: #000;
+    color: #00ff88;
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+.grid-overlay {
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0, 255, 136, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 136, 0.1) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+}
+
+.container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 60px 16px 20px;
+    text-align: center;
+}
+
+.holographic-text {
+    margin: 0;
+    font-size: clamp(26px, 5vw, 48px);
+    text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88;
+    animation: flicker 1.5s infinite alternate;
+}
+
+#status {
+    margin: 0;
+    font-size: 18px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.play-button, .touch-pad button, .back-link {
+    padding: 10px 20px;
+    border: 2px solid #00ff88;
+    background: #000;
+    color: #00ff88;
+    font: inherit;
+    font-size: 18px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.play-button {
+    background: #00ff88;
+    color: #000;
+    font-weight: 600;
+}
+
+.play-button:hover, .back-link:hover, .touch-pad button:active {
+    background: #fff;
+    color: #000;
+    box-shadow: 0 0 12px #00ff88;
+}
+
+.back-link {
+    position: fixed;
+    z-index: 2;
+    top: 14px;
+    left: 14px;
+    padding: 6px 12px;
+    font-size: 14px;
+}
+
+:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+#game-grid {
+    display: grid;
+    grid-template-columns: repeat(20, var(--cell));
+    border: 2px solid #00ff88;
+    box-shadow: 0 0 20px #00ff88;
+}
+
+.cell {
+    width: var(--cell);
+    height: var(--cell);
+    border: 1px solid rgba(0, 255, 136, 0.1);
+}
+
+.traced { background: rgba(0, 255, 136, 0.45); }
+.obstacle { background: rgba(255, 0, 0, 0.5); }
+.target { background: red; animation: flicker 0.5s infinite alternate; }
+.player { background: #00ff88; box-shadow: 0 0 12px #00ff88; }
+.crash { background: #fff; }
+
+/* Croix directionnelle pour les écrans tactiles */
+.touch-pad {
+    display: none;
+    grid-template: 'h h h' 'g b d';
+    gap: 6px;
+}
+
+.touch-pad [data-key="ArrowUp"] { grid-area: h; justify-self: center; }
+.touch-pad [data-key="ArrowLeft"] { grid-area: g; }
+.touch-pad [data-key="ArrowDown"] { grid-area: b; }
+.touch-pad [data-key="ArrowRight"] { grid-area: d; }
+
+@media (pointer: coarse) {
+    .touch-pad { display: grid; }
+    body { --cell: min(calc((100vw - 40px) / 20), calc((100vh - 400px) / 20)); }
+}
+
+.terminal-cursor {
+    display: inline-block;
+    width: 0.3em;
+    height: 0.8em;
+    margin-left: 0.15em;
+    background: #00ff88;
+    animation: blink 0.7s steps(2) infinite;
+}
+
+@keyframes flicker {
+    from { opacity: 0.75; }
+    to { opacity: 1; }
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
+}
